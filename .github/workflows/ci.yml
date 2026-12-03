@@ -1,0 +1,60 @@
+name: CI - pruebas y artefacto
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Unidad5/prestamos-ci
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: pip install -r requirements-test.txt
+      - name: Pruebas obligatorias
+        run: python -m pytest -q --junitxml=reports/junit.xml
+      - name: Guardar informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-${{ github.sha }}
+          path: Unidad5/prestamos-ci/reports/junit.xml
+          if-no-files-found: warn
+      - name: Construir imagenes
+        run: docker compose --env-file test.env build
+      - name: Iniciar servicios
+        run: docker compose --env-file test.env up -d --no-build --wait --wait-timeout 120
+      - name: Prueba de integracion
+        run: python smoke.py
+      - name: Empaquetar imagenes
+        run: |
+          mkdir -p dist
+          docker image save -o dist/images.tar \
+            itchina/inventory:$IMAGE_TAG itchina/loans:$IMAGE_TAG
+          cp compose.yaml test.env dev.env dist/
+          printf '%s\n' "$IMAGE_TAG" > dist/commit.txt
+          (cd dist && sha256sum images.tar > SHA256SUMS)
+      - name: Publicar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: solucion-${{ github.sha }}
+          path: Unidad5/prestamos-ci/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Diagnostico y limpieza
+        if: always()
+        run: |
+          docker compose --env-file test.env logs --no-color
+          docker compose --env-file test.env down

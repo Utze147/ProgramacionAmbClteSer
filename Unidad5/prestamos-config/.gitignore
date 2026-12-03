@@ -1,0 +1,5 @@
+.env*
+config/*.local.env
+.venv/
+__pycache__/
+*.log

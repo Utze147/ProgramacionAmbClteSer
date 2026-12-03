@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 backend/__pycache__/
 *.db
+
+dist/
+*.tar
+*.zip
+reports/
+.pytest_cache/
+
