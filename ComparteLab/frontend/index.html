@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComparteLab | Gestión de Préstamos y Resguardos de Laboratorio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- VISTA DE AUTENTICACIÓN (LOGIN / REGISTRO) -->
+  <section id="auth-view" class="auth-layout">
+    <div class="auth-brand-panel">
+      <div class="brand-header">
+        <div class="brand-mark">
+          <i class="bi bi-cpu-fill"></i>
+        </div>
+        <div>
+          <span class="brand-name">ComparteLab</span>
+          <span class="brand-tag">Control Institucional de Laboratorios</span>
+        </div>
+      </div>
+
+      <div class="brand-hero">
+        <h1>Precisión y trazabilidad en cada préstamo de equipo.</h1>
+        <p>
+          Plataforma centralizada para la solicitud, resguardo, validación física
+          y seguimiento en tiempo real de equipamiento académico y científico.
+        </p>
+      </div>
+
+      <div class="brand-features">
+        <div class="feature-item">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <strong>Resguardo Verificable</strong>
+            <span>Control por roles y bitácora física de entrega y devolución.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-lightning-charge"></i>
+          <div>
+            <strong>Disponibilidad Sincronizada</strong>
+            <span>Actualización inmediata de inventario entre múltiples usuarios.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-building"></i>
+          <div>
+            <strong>Multi-Laboratorio</strong>
+            <span>Redes, Electrónica, IoT y Cómputo Móvil en un solo lugar.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="auth-tab active" type="button" data-auth-tab="login">
+            Iniciar sesión
+          </button>
+          <button id="tab-register" class="auth-tab" type="button" data-auth-tab="register">
+            Crear cuenta
+          </button>
+        </div>
+
+        <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Formulario Login -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-identificador">Correo institucional o matrícula</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-person"></i>
+              <input
+                id="login-identificador"
+                type="text"
+                placeholder="ej. 20230101 o usuario@compartelab.edu.mx"
+                required
+                autocomplete="username"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-lock"></i>
+              <input
+                id="login-password"
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                required
+                minlength="6"
+                autocomplete="current-password"
+              >
+              <button type="button" class="toggle-pwd" data-target="login-password" aria-label="Mostrar contraseña">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-login-submit" type="submit" class="btn btn-primary btn-full">
+            <span>Entrar al sistema</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Formulario Registro -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-matricula">Matrícula</label>
+              <input
+                id="reg-matricula"
+                type="text"
+                placeholder="Ej. 20240150"
+                required
+                minlength="3"
+                maxlength="20"
+              >
+            </div>
+            <div class="form-group">
+              <label for="reg-nombre">Nombre completo</label>
+              <input
+                id="reg-nombre"
+                type="text"
+                placeholder="Nombre y apellidos"
+                required
+                minlength="3"
+                maxlength="120"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-correo">Correo institucional</label>
+            <input
+              id="reg-correo"
+              type="email"
+              placeholder="nombre@compartelab.edu.mx"
+              required
+              autocomplete="email"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Contraseña (mínimo 8 caracteres)</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-lock"></i>
+              <input
+                id="reg-password"
+                type="password"
+                placeholder="Crea una contraseña segura"
+                required
+                minlength="8"
+                autocomplete="new-password"
+              >
+              <button type="button" class="toggle-pwd" data-target="reg-password" aria-label="Mostrar contraseña">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password-confirm">Confirmar contraseña</label>
+            <input
+              id="reg-password-confirm"
+              type="password"
+              placeholder="Repite tu contraseña"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            >
+          </div>
+
+          <button id="btn-register-submit" type="submit" class="btn btn-primary btn-full">
+            <span>Registrar cuenta de estudiante</span>
+            <i class="bi bi-person-plus"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark sm"><i class="bi bi-cpu-fill"></i></div>
+        <div>
+          <span class="brand-name">ComparteLab</span>
+          <span class="brand-sub">Gestión de Equipos</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="catalogo">
+          <i class="bi bi-grid-1x2"></i>
+          <span>Catálogo de Equipos</span>
+        </button>
+        <button class="nav-item" data-view="prestamos">
+          <i class="bi bi-clipboard2-check"></i>
+          <span id="nav-prestamos-label">Mis Préstamos</span>
+        </button>
+        <button class="nav-item staff-only hidden" data-view="administracion">
+          <i class="bi bi-sliders"></i>
+          <span>Inventario y Usuarios</span>
+        </button>
+        <button class="nav-item staff-only hidden" data-view="auditoria">
+          <i class="bi bi-activity"></i>
+          <span>Auditoría y Salud</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-info">
+            <strong id="user-name">Usuario</strong>
+            <span id="user-role-badge" class="role-pill">estudiante</span>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-ghost btn-full" type="button">
+          <i class="bi bi-box-arrow-left"></i>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <button id="btn-menu-toggle" class="btn-icon mobile-only" type="button" aria-label="Menú">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="topbar-title">
+          <h2 id="page-title">Catálogo de Equipos</h2>
+          <p id="page-subtitle">Consulta la disponibilidad por laboratorio y solicita equipamiento.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn btn-secondary btn-sm" type="button">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Actualizar</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- VISTA 1: CATÁLOGO -->
+        <section id="view-catalogo" class="view-section">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon teal"><i class="bi bi-check-circle"></i></div>
+              <div>
+                <span class="kpi-label">Disponibles</span>
+                <strong id="kpi-disponibles" class="kpi-value">0</strong>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber"><i class="bi bi-hourglass-split"></i></div>
+              <div>
+                <span class="kpi-label">En Solicitud</span>
+                <strong id="kpi-pendientes" class="kpi-value">0</strong>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon blue"><i class="bi bi-laptop"></i></div>
+              <div>
+                <span class="kpi-label">En Préstamo</span>
+                <strong id="kpi-prestados" class="kpi-value">0</strong>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon red"><i class="bi bi-wrench-adjustable"></i></div>
+              <div>
+                <span class="kpi-label">Mantenimiento</span>
+                <strong id="kpi-mantenimiento" class="kpi-value">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar card">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input id="filtro-buscar" type="search" placeholder="Buscar por marca, modelo o número de inventario...">
+            </div>
+            <div class="filter-group">
+              <select id="filtro-lab" aria-label="Filtrar por laboratorio">
+                <option value="">Todos los laboratorios</option>
+              </select>
+              <select id="filtro-tipo" aria-label="Filtrar por tipo">
+                <option value="">Todos los tipos</option>
+                <option value="laptop">Laptop</option>
+                <option value="proyector">Proyector</option>
+                <option value="osciloscopio">Osciloscopio</option>
+                <option value="kit_iot">Kit IoT</option>
+                <option value="camara">Cámara</option>
+                <option value="otro">Otro</option>
+              </select>
+              <select id="filtro-estado" aria-label="Filtrar por estado">
+                <option value="">Todos los estados</option>
+                <option value="disponible">Disponible</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="prestado">Prestado</option>
+                <option value="mantenimiento">Mantenimiento</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="catalogo-container" class="equipos-grid"></div>
+        </section>
+
+        <!-- VISTA 2: PRÉSTAMOS -->
+        <section id="view-prestamos" class="view-section hidden">
+          <div class="toolbar card">
+            <div class="filter-pills" id="prestamos-filtros">
+              <button class="pill active" data-estado="">Todos</button>
+              <button class="pill" data-estado="pendiente">Pendientes</button>
+              <button class="pill" data-estado="aprobado">Aprobados</button>
+              <button class="pill" data-estado="devuelto">Devueltos</button>
+              <button class="pill" data-estado="rechazado">Rechazados</button>
+            </div>
+          </div>
+          <div id="prestamos-container" class="card table-card"></div>
+        </section>
+
+        <!-- VISTA 3: ADMINISTRACIÓN -->
+        <section id="view-administracion" class="view-section hidden">
+          <div class="admin-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="bi bi-plus-square"></i> Registrar Nuevo Equipo</h3>
+              </div>
+              <form id="form-nuevo-equipo" class="card-body form-stack">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="eq-lab">Laboratorio</label>
+                    <select id="eq-lab" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="eq-tipo">Tipo</label>
+                    <select id="eq-tipo" required>
+                      <option value="laptop">Laptop</option>
+                      <option value="proyector">Proyector</option>
+                      <option value="osciloscopio">Osciloscopio</option>
+                      <option value="kit_iot">Kit IoT</option>
+                      <option value="camara">Cámara</option>
+                      <option value="otro">Otro</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="eq-marca">Marca</label>
+                    <input id="eq-marca" type="text" placeholder="Ej. Dell" required minlength="2">
+                  </div>
+                  <div class="form-group">
+                    <label for="eq-modelo">Modelo</label>
+                    <input id="eq-modelo" type="text" placeholder="Ej. Latitude 5540" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="eq-inv">Número de inventario</label>
+                  <input id="eq-inv" type="text" placeholder="Ej. ITCH-LAP-010" required minlength="3">
+                </div>
+                <div class="form-group">
+                  <label for="eq-desc">Especificaciones / Notas</label>
+                  <textarea id="eq-desc" rows="2" placeholder="Detalles técnicos o accesorios incluidos"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar equipo</button>
+              </form>
+            </div>
+
+            <div class="card admin-only hidden" id="panel-usuarios-admin">
+              <div class="card-header">
+                <h3><i class="bi bi-people"></i> Alta de Personal / Usuarios</h3>
+              </div>
+              <form id="form-nuevo-usuario" class="card-body form-stack">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="usr-matricula">Matrícula / ID</label>
+                    <input id="usr-matricula" type="text" required minlength="3">
+                  </div>
+                  <div class="form-group">
+                    <label for="usr-rol">Rol</label>
+                    <select id="usr-rol">
+                      <option value="laboratorista">Laboratorista</option>
+                      <option value="estudiante">Estudiante</option>
+                      <option value="admin">Administrador</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="usr-nombre">Nombre completo</label>
+                  <input id="usr-nombre" type="text" required minlength="3">
+                </div>
+                <div class="form-group">
+                  <label for="usr-correo">Correo institucional</label>
+                  <input id="usr-correo" type="email" required>
+                </div>
+                <div class="form-group">
+                  <label for="usr-pass">Contraseña inicial</label>
+                  <input id="usr-pass" type="password" required minlength="8">
+                </div>
+                <button type="submit" class="btn btn-primary">Crear usuario</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card table-card mt-4 admin-only hidden" id="tabla-usuarios-card">
+            <div class="card-header">
+              <h3><i class="bi bi-person-lines-fill"></i> Directorio de Usuarios</h3>
+            </div>
+            <div id="usuarios-container"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: AUDITORÍA Y SALUD -->
+        <section id="view-auditoria" class="view-section hidden">
+          <div id="salud-cards" class="kpi-grid"></div>
+          <div class="card table-card mt-4">
+            <div class="card-header between">
+              <h3><i class="bi bi-journal-code"></i> Bitácora de Eventos Asíncronos (Outbox)</h3>
+              <button id="btn-procesar-outbox" class="btn btn-secondary btn-sm" type="button">
+                <i class="bi bi-play-circle"></i> Procesar pendientes
+              </button>
+            </div>
+            <div id="outbox-container"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button id="modal-close" class="btn-icon" type="button" aria-label="Cerrar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

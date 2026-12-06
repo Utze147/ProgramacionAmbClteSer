@@ -1,0 +1,23 @@
+@baseUrl = http://127.0.0.1:8000
+
+### Salud del sistema
+GET {{baseUrl}}/health
+X-Correlation-ID: req-health-001
+
+### Login Laboratorista
+# @name loginLab
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "identificador": "LAB001",
+  "password": "LabStaff2026!"
+}
+
+### Listar equipos disponibles
+GET {{baseUrl}}/api/v1/equipos?estado=disponible&limit=20
+Authorization: Bearer {{loginLab.response.body.access_token}}
+
+### Listar eventos Outbox
+GET {{baseUrl}}/api/v1/eventos/outbox
+Authorization: Bearer {{loginLab.response.body.access_token}}
