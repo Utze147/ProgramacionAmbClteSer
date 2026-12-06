@@ -1,0 +1,39 @@
+name: CI Seguridad API (U4.3B)
+
+on:
+  push:
+    branches: [ main, "**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn pyjwt argon2-cffi httpx pytest
+
+      - name: Ejecutar pruebas críticas y generar XML
+        run: |
+          pytest -v test_ci_gate.py --junitxml=reporte-seguridad.xml
+
+      - name: Evaluar compuerta gate.py
+        run: |
+          python gate.py
+
+      - name: Subir reporte XML como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reportes-xml
+          path: "*.xml"
